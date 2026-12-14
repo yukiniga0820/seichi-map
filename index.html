@@ -117,9 +117,9 @@ footer a{color:var(--line)}
   航空写真・全体地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（全国最新写真・淡色地図）</a>。
   峠ごとの地図・道路：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）のデータから作成。
   標高：国土地理院 標高APIのデータを加工して作成。
-  距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠・真鶴・小田原・芦ノ湖はこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
+  距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠・真鶴・小田原・芦ノ湖・熱海はこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
   峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、数値の出典として各峠に Serpio へのリンクを付けています。
-  真鶴・小田原・芦ノ湖のコース（MFG ザ・ペニンシュラ真鶴・小田原パイクスピーク・芦ノ湖GT）は、マツジンさんの<a href="https://minkara.carview.co.jp/userid/1798979/blog/48897767/" target="_blank" rel="noopener">聖地巡礼ブログ</a>とコースマップを参考に、OpenStreetMap の道路に合わせて描いています。
+  真鶴・小田原・芦ノ湖・熱海のコース（MFG ザ・ペニンシュラ真鶴・小田原パイクスピーク・芦ノ湖GT・シーサイドダブルレーン）は、マツジンさんの<a href="https://minkara.carview.co.jp/userid/1798979/blog/48897767/" target="_blank" rel="noopener">聖地巡礼ブログ</a>とコースマップを参考に、OpenStreetMap の道路に合わせて描いています。
 </footer>
 <script>
 {
@@ -132,7 +132,8 @@ const AREAS=[
 {id:"iroha",label:"いろは坂",kana:"いろは坂"},
 {id:"manazuru",label:"ザ・ペニンシュラ真鶴",kana:"まなづる"},
 {id:"odawara",label:"小田原パイクスピーク",kana:"おだわら"},
-{id:"ashinoko",label:"芦ノ湖GT",kana:"あしのこ"}
+{id:"ashinoko",label:"芦ノ湖GT",kana:"あしのこ"},
+{id:"seaside",label:"シーサイドダブルレーン",kana:"あたみ"}
 ];
 const raw=[
 ["秋名山 頂上（旧料金所跡・給水塔）",  36.483021, 138.89642, "ヤセオネ峠付近。旧・伊香保榛名道路の料金所跡で、1981年に無料化。今は給水塔だけが残る",  "https://www.google.com/maps/search/?api=1&query=36.483021,138.89642",  "akina"],
@@ -224,7 +225,16 @@ const raw=[
 ["箱根関所（駅伝ストレート入口）",  35.1914208, 139.0273357, "箱根駅伝の往路ゴール・復路スタートの駅伝ストレート",  "https://www.google.com/maps/search/?api=1&query=35.1914208,139.0273357",  "ashinoko"],
 ["箱根町港・畔屋",  35.1896992, 139.0255254, "ファイナルラップの逆転があった場所。箱根駅伝ミュージアムもすぐそば",  "https://www.google.com/maps/search/?api=1&query=35.1896992,139.0255254",  "ashinoko"],
 ["芦ノ湖スカイライン入口",  35.1828102, 139.0135349, "箱根新道の高架をくぐった先。レースではここから芦ノ湖スカイラインに戻って周回",  "https://www.google.com/maps/search/?api=1&query=35.1828102,139.0135349",  "ashinoko"],
-["ゴール（箱根峠交差点）",  35.182928, 139.014122, "位置は概算。フィニッシュはスカイライン入口をそのまま直進",  "https://www.google.com/maps/search/?api=1&query=35.182928,139.014122",  "ashinoko"]
+["ゴール（箱根峠交差点）",  35.182928, 139.014122, "位置は概算。フィニッシュはスカイライン入口をそのまま直進",  "https://www.google.com/maps/search/?api=1&query=35.182928,139.014122",  "ashinoko"],
+["スタート／ゴール（熱海ビーチライン出入口）",  35.1025201,  139.0831013,  "MFG第四戦 シーサイドダブルレーンのスタート。ゴールラインもこの交差点で、レースではここでUターンして周回",  "https://www.google.com/maps/search/?api=1&query=35.1025201,139.0831013",  "seaside"],
+["門川料金所",  35.1383543,  139.1093703,  "熱海ビーチラインの料金所（普通車500円・二輪300円、2026年3月時点）",  "https://www.google.com/maps/search/?api=1&query=35.1383543,139.1093703",  "seaside"],
+["折返し地点（門川）",  35.1410324,  139.1101914,  "ここでUターンして山側の国道135号へ。セクター2の始まり",  "https://www.google.com/maps/search/?api=1&query=35.1410324,139.1101914",  "seaside"],
+["大江戸温泉物語 ホテル水葉亭",  35.1063653,  139.0838675,  "セクター3の熱海市街に入ったところ。2026年3月はメンテナンス工事中",  "https://www.google.com/maps/search/?api=1&query=35.1063653,139.0838675",  "seaside"],
+["最終コーナー",  35.1001352,  139.0780163,  "国道135号から熱海ビーチラインへ戻るコーナー。位置は概算",  "https://www.google.com/maps/search/?api=1&query=35.1001352,139.0780163",  "seaside"],
+["サンビーチ熱海SS",  35.0999789,  139.0784505,  "最終コーナー脇のガソリンスタンド",  "https://www.google.com/maps/search/?api=1&query=35.0999789,139.0784505",  "seaside"],
+["ウィスタリアンライフクラブ熱海",  35.1026974,  139.0832175,  "ゴールライン横の会員制ホテル",  "https://www.google.com/maps/search/?api=1&query=35.1026974,139.0832175",  "seaside"],
+["熱海シーサイドスパ&リゾート",  35.0985883,  139.0759119,  "作中でセコンドブースが入っているホテル",  "https://www.google.com/maps/search/?api=1&query=35.0985883,139.0759119",  "seaside"],
+["漁港の駅 TOTOCO小田原",  35.2344853,  139.144916,  "シーサイドダブルレーンの予選後、相場のおごりで食事に来た場所。2階のとと丸食堂で「港のお刺身定食」",  "https://www.google.com/maps/search/?api=1&query=35.2344853,139.144916",  "odawara"]
 ];
 const spots=raw.map(r=>({name:r[0],lat:r[1],lng:r[2],note:r[3],url:r[4],area:r[5],kz:r[5]==="usui",ak:r[5]==="akina",has:r[1]!=null}));
 const CL=["#ff3b30","#ff9f0a","#ffd60a","#f4f4f0"];
@@ -276,7 +286,7 @@ function renderList(){
     return `<div class="card${i===sel?' on':''}" data-i="${i}">
     <div class="num">${i+1}</div><div class="nm">${esc(s.name)}</div>
     ${s.note?`<div class="nt">${esc(s.note)}</div>`:''}
-    <div class="tg">${where}${s.kz?'<i>聖地軽井沢</i>':''}${s.ak?'<i>聖地秋名</i>':''}${({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT'})[s.area]?'<i>'+({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT'})[s.area]+'</i>':''}</div>
+    <div class="tg">${where}${s.kz?'<i>聖地軽井沢</i>':''}${s.ak?'<i>聖地秋名</i>':''}${({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT',seaside:'聖地シーサイドダブルレーン'})[s.area]?'<i>'+({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT',seaside:'聖地シーサイドダブルレーン'})[s.area]+'</i>':''}</div>
     ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Googleマップで開く</a>`:''}</div>`}).join('');
 }
 list.addEventListener('click',e=>{if(e.target.closest('a'))return;
