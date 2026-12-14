@@ -318,7 +318,7 @@ try{if(localStorage.getItem("seichi-layer")==="photo")layer="photo"}catch(e){}
 const mq=matchMedia('(max-width:820px)'),M=()=>mq.matches,sheetEl=$("sheet"),footEl=$("credits");
 let cmode="route",sheet="peek",peekH=300;
 const padTop=()=>M()?tabs.getBoundingClientRect().bottom:0;
-const padBot=()=>{if(!M())return 0;if(sheet==="peek"){const h=sheetEl.offsetHeight;if(h)peekH=h}return peekH};
+const padBot=()=>{if(!M())return 0;if(sheet==="min")return sheetEl.offsetHeight||120;if(sheet==="peek"){const h=sheetEl.offsetHeight;if(h)peekH=h}return peekH};
 
 tabs.innerHTML=AREAS.map(a=>{
   const c=spots.filter(s=>s.area===a.id).length;
@@ -360,15 +360,17 @@ function renderSheet(){
       ${s.url?`<a class="btn-red sp-go" href="${esc(s.url)}" target="_blank" rel="noopener">Googleマップで開く${IC.ext}</a>`:`<p class="sp-na">座標未確認のため、地図には表示していません</p>`}`;
     return;
   }
-  const grab=`<button class="grab" data-act="toggle" aria-expanded="${sheet==="full"}" aria-label="${sheet==="full"?"スポット一覧を閉じる":"スポット一覧を開く"}"><span></span></button>`;
+  const grab=`<button class="grab" data-act="toggle" aria-expanded="${sheet==="full"}" aria-label="${sheet==="full"?"スポット一覧を閉じる":sheet==="min"?"峠の情報を開く":"スポット一覧を開く"}"><span></span></button>`;
+  const head=`<div class="sh-head"><div><h2 class="sh-ttl">${esc(a.label)}</h2>${sheet==="min"?'':`<p class="sh-road">${esc(d.road)}</p>`}</div>
+    <a class="btn-red" href="${route(routeSpots(cur))}" target="_blank" rel="noopener">${IC.route}巡るルート</a></div>`;
+  if(sheet==="min"){list.innerHTML=grab+head;return}
   if(sheet==="full"){
     list.innerHTML=grab+`<h2 class="sh-ttl">${esc(a.label)}のスポット</h2><ul class="rows">${ss.map(s=>{const i=spots.indexOf(s);
       return `<li><button class="row" data-pick="${i}"><span class="n${s.has?'':' no'}">${i+1}</span><span class="t"><b>${esc(s.name)}</b>${s.note?`<span>${esc(s.note)}</span>`:''}</span>${IC.r}</button></li>`}).join('')}</ul>`;
     return;
   }
   const v=sv(a),g=Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs));
-  list.innerHTML=grab+`<div class="sh-head"><div><h2 class="sh-ttl">${esc(a.label)}</h2><p class="sh-road">${esc(d.road)}</p></div>
-    <a class="btn-red" href="${route(routeSpots(cur))}" target="_blank" rel="noopener">${IC.route}巡るルート</a></div>
+  list.innerHTML=grab+head+`
     <div class="sh-stats"><div><b>${v.km.toFixed(1)}<small>km</small></b><span>距離</span></div><div><b>${v.corners}</b><span>コーナー</span></div>
       <div><b>${v.diff}<small>m</small></b><span>標高差</span></div><div><b>${g.toFixed(1)}<small>%</small></b><span>最大勾配</span></div></div>
     <div class="seg" role="group" aria-label="道の色分け"><button data-mode="route" aria-pressed="${cmode==="route"}">コースルート</button><button data-mode="corner" aria-pressed="${cmode==="corner"}">コーナーで色分け</button></div>
@@ -576,13 +578,13 @@ const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 const ro2=new ResizeObserver(drawProf);ro2.observe(psvg);
 let gy=null,dragged=false;
 list.addEventListener('pointerdown',e=>{gy=M()&&e.target.closest('.grab')?e.clientY:null});
-list.addEventListener('pointerup',e=>{if(gy==null)return;const dy=e.clientY-gy;gy=null;
-  if(Math.abs(dy)>30){dragged=true;setTimeout(()=>dragged=false,300);setSheet(dy<0?"full":"peek")}});
+window.addEventListener('pointerup',e=>{if(gy==null)return;const dy=e.clientY-gy;gy=null;
+  if(Math.abs(dy)>30){dragged=true;setTimeout(()=>dragged=false,300);const o=["min","peek","full"],j=Math.max(0,o.indexOf(sheet));setSheet(o[Math.min(2,Math.max(0,j+(dy<0?1:-1)))])}});
 list.addEventListener('click',e=>{if(!M())return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.mode){cmode=b.dataset.mode;renderList();draw(true);return}
   if(b.dataset.pick){selectSpot(+b.dataset.pick);return}
   const act=b.dataset.act;
-  if(act==="toggle"){if(!dragged)setSheet(sheet==="full"?"peek":"full")}
+  if(act==="toggle"){if(!dragged)setSheet(sheet==="peek"?"full":"peek")}
   else if(act==="close")setSheet("peek");
   else if(act==="prev"||act==="next"){const ss=spots.filter(s=>s.area===cur),j=ss.indexOf(spots[sel]);selectSpot(spots.indexOf(ss[(j+(act==="next"?1:ss.length-1))%ss.length]))}});
 $("mlayer").addEventListener('click',()=>{layer=layer==="photo"?"map":"photo";try{localStorage.setItem("seichi-layer",layer)}catch(e){}draw()});
