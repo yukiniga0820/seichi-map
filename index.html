@@ -51,6 +51,11 @@ main{max-width:1240px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-temp
 .pin{cursor:pointer}
 .pin:focus{outline:none}
 .pin:focus-visible circle.o{stroke:#fff;stroke-width:3}
+#map{touch-action:none;cursor:grab}#map.drag{cursor:grabbing}
+#zoom{position:absolute;right:10px;bottom:48px;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#zoom button{width:40px;height:40px;border:0;background:rgba(10,15,12,.85);color:#fff;font:700 20px/1 sans-serif;cursor:pointer}
+#zoom button+button{border-top:1px solid #2a3d31}
+#zoom button:hover{background:#1f2b24}
 #cap{position:absolute;left:12px;bottom:6px;font-size:13px;color:#fff;pointer-events:none;background:rgba(10,15,12,.75);padding:2px 8px;border-radius:6px}
 #legend{position:absolute;left:12px;bottom:36px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;background:rgba(10,15,12,.75);padding:6px 10px;border-radius:8px}
 #legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
@@ -102,6 +107,7 @@ footer a{color:var(--line)}
 <main>
   <div id="left">
     <div id="mapbox"><svg id="map" role="img" aria-label="峠の地図"><g id="bgl"></g><g id="fgl"></g><g id="mhv"></g></svg>
+      <div id="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">−</button><button id="zfit" aria-label="ルート全体を表示" title="ルート全体を表示">⤢</button></div>
       <div id="legend"><span><i style="background:var(--c0)"></i>強</span><span><i style="background:var(--c1)"></i>中</span><span><i style="background:var(--c2)"></i>小</span><span><i id="lc3" style="background:var(--c3)"></i>直線</span></div>
       <div id="cap"></div>
       <div id="tools"><button id="lmap" aria-pressed="true">地図</button><button id="lphoto" aria-pressed="false">航空写真</button><a id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
@@ -229,7 +235,8 @@ list.addEventListener('click',e=>{if(e.target.closest('a'))return;
   const c=e.target.closest('.card');if(c)pick(+c.dataset.i,false)});
 list.addEventListener('keydown',e=>{const o=e.target.closest('.ov');if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.hash=o.dataset.a}});
 
-function draw(){
+let VW=null,CV=null,raf=0;
+function draw(fast){
   if(!D)return;
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
   const ov=cur==="all",T=ov?D._overview.tiles:D[cur].tiles,z=T.z;
@@ -240,10 +247,12 @@ function draw(){
   const padF=ov?0.08:0.12;let bw=(X1-X0)*(1+padF*2)+40,bh=(Y1-Y0)*(1+padF*2)+40;
   const ar=W/H;if(bw/bh>ar)bh=bw/ar;else bw=bh*ar;
   let cx=(X0+X1)/2,cy=(Y0+Y1)/2;
+  if(!ov&&VW&&VW.id===cur){bw=Math.max(W*0.12,VW.bw);bh=bw/ar;cx=VW.cx;cy=VW.cy}
   const tx0=T.x0*256,tx1=(T.x1+1)*256,ty0=T.y0*256,ty1=(T.y1+1)*256;
   if(bw>tx1-tx0){bw=tx1-tx0;bh=bw/ar}if(bh>ty1-ty0){bh=ty1-ty0;bw=bh*ar}
   cx=Math.min(Math.max(cx,tx0+bw/2),tx1-bw/2);cy=Math.min(Math.max(cy,ty0+bh/2),ty1-bh/2);
-  const vx=cx-bw/2,vy=cy-bh/2,k=bw/W;
+  if(!ov&&VW&&VW.id===cur)Object.assign(VW,{cx,cy,bw});
+  const vx=cx-bw/2,vy=cy-bh/2,k=bw/W;CV={vx,vy,bw,bh,k,W,H,cx,cy};
   svg.setAttribute('viewBox',`${vx} ${vy} ${bw} ${bh}`);
   svg.style.setProperty('--k',k);
   const dir=ov?"overview":cur,vec=layer==="map"&&!ov,key=dir+layer+(vec&&BASE[dir]?"v":"");
@@ -298,8 +307,8 @@ function draw(){
   $("gmap").href=sel>=0&&!ov&&spots[sel].url?spots[sel].url:`https://www.google.com/maps/@?api=1&map_action=map&center=${gc[0].toFixed(5)},${gc[1].toFixed(5)}&zoom=${Math.max(8,Math.min(17,gz))}&basemap=${layer==="map"?"roadmap":"satellite"}`;
   $("gmap").textContent=sel>=0&&!ov&&spots[sel].url?"このスポットをGoogleマップで":"Googleマップで開く";
   $("legend").hidden=ov;$("lc3").style.background=layer==="map"?"#1a73e8":"var(--c3)";
-  cap.textContent=ov?"峠を押すと拡大":"番号を押すとスポットを選択";
-  drawProf();
+  cap.textContent=ov?"峠を押すと拡大":(matchMedia("(pointer:coarse)").matches?"ピンチで拡大・ドラッグで移動":"ホイールで拡大・ドラッグで移動");
+  if(!fast)drawProf();
 }
 function star(x,y,r){let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(1)+","+(y+q*Math.sin(a)).toFixed(1)}return d+"Z"}
 function cy2lat(Y,z){const n=Math.PI-2*Math.PI*Y/256/2**z;return Math.atan(Math.sinh(n))*180/Math.PI}
@@ -354,15 +363,38 @@ psvg.addEventListener('pointerleave',hoverOff);
 
 for(const [id,l] of [["lmap","map"],["lphoto","photo"]])$(id).addEventListener("click",()=>{layer=l;try{localStorage.setItem("seichi-layer",l)}catch(e){}draw()});
 svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g)return;if(g.dataset.a)location.hash=g.dataset.a;else pick(+g.dataset.i,true)});
+// --- pan / zoom ---
+const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw(true)})};
+const view=()=>{if(!VW||VW.id!==cur)VW={id:cur,cx:CV.cx,cy:CV.cy,bw:CV.bw};return VW};
+function zoomAt(f,sx,sy,mx=sx,my=sy){if(!CV||cur==="all")return;const v=view(),W=CV.W,H=CV.H,k=v.bw/W,px=v.cx-v.bw/2+sx*k,py=v.cy-v.bw*H/W/2+sy*k,nb=Math.max(W*0.12,v.bw/f),nk=nb/W;
+  v.bw=nb;v.cx=px-mx*nk+nb/2;v.cy=py-my*nk+nb*H/W/2;req()}
+const rel=e=>{const r=svg.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const ptr=new Map();let moved=false,dsum=0;
+svg.addEventListener('pointerdown',e=>{if(e.button>0)return;if(!ptr.size){moved=false;dsum=0}ptr.set(e.pointerId,rel(e))});
+window.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!CV)return;const p=rel(e),q=ptr.get(e.pointerId);
+  if(ptr.size===1){const dx=p[0]-q[0],dy=p[1]-q[1];dsum+=Math.abs(dx)+Math.abs(dy);if(dsum>5){moved=true;svg.classList.add('drag');const v=view(),k=v.bw/CV.W;v.cx-=dx*k;v.cy-=dy*k;req()}}
+  else if(ptr.size===2){const o=[...ptr].find(([id])=>id!==e.pointerId)[1],d0=Math.hypot(q[0]-o[0],q[1]-o[1]),d1=Math.hypot(p[0]-o[0],p[1]-o[1]);
+    moved=true;if(d0>0)zoomAt(d1/d0,(q[0]+o[0])/2,(q[1]+o[1])/2,(p[0]+o[0])/2,(p[1]+o[1])/2)}
+  ptr.set(e.pointerId,p)});
+const up=e=>{ptr.delete(e.pointerId);if(!ptr.size)svg.classList.remove('drag')};
+window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+svg.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+svg.addEventListener('wheel',e=>{e.preventDefault();const[sx,sy]=rel(e);zoomAt(Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0018)),sx,sy)},{passive:false});
+svg.addEventListener('dblclick',e=>{if(e.target.closest('.pin'))return;e.preventDefault();const[sx,sy]=rel(e);zoomAt(2,sx,sy)});
+$("zin").addEventListener('click',()=>CV&&zoomAt(1.6,CV.W/2,CV.H/2));
+$("zout").addEventListener('click',()=>CV&&zoomAt(1/1.6,CV.W/2,CV.H/2));
+$("zfit").addEventListener('click',()=>{VW=null;draw(true)});
 svg.addEventListener('keydown',e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest('.pin');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
 
 function pick(i,scroll){
-  sel=sel===i?-1:i;renderList();draw();
+  sel=sel===i?-1:i;
+  if(sel>=0&&VW&&VW.id===cur&&CV&&spots[sel].has){const T=D[cur].tiles,x=wx(spots[sel].lng,T.z),y=wy(spots[sel].lat,T.z);if(x<CV.vx||x>CV.vx+CV.bw||y<CV.vy||y>CV.vy+CV.bh){VW.cx=x;VW.cy=y}}
+  renderList();draw();
   if(scroll&&sel>=0)list.querySelector(`.card[data-i="${sel}"]`)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
-function go(id){cur=areaOf(id)?id:"akina";sel=-1;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.id===cur));if(D){renderList();draw()}}
+function go(id){cur=areaOf(id)?id:"akina";sel=-1;VW=null;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.id===cur));if(D){renderList();draw()}}
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
-const ro=new ResizeObserver(draw);ro.observe(svg);
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
 const ro2=new ResizeObserver(drawProf);ro2.observe(psvg);
 go(location.hash.slice(1));
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;go(cur)}).catch(()=>{list.innerHTML='<p id="load">地図データを読み込めませんでした。ページを再読み込みしてください。</p>'});
