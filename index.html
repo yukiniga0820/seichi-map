@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖地巡礼マップ projectD</title>
+<meta name="claude:search" content="峠の聖地巡礼マップ。赤城、碓氷・軽井沢、妙義、正丸峠、いろは坂の5つの峠について、道路地図または航空写真の上に実際の道をコーナーの強さで色分けして描き、番号付きのピンでスポットを示す。峠ごとに距離・コーナー数・標高差と標高グラフを表示し、Googleマップでスポットを開いたり巡るルートを開いたりできる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1712;--band:#15231b;--ink:#eef2ee;--dim:#9fb3a6;--red:#ff3b30;--line:#f4f4f0;--rule:#2a3d31;--c0:#ff3b30;--c1:#ff9f0a;--c2:#ffd60a;--c3:#f4f4f0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{max-width:1240px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font:400 clamp(32px,6vw,52px)/1.05 "Dela Gothic One",sans-serif;margin:0}
+h1 b{color:var(--red);font-weight:400}
+header p{margin:0;color:var(--dim);font-size:15px}
+nav{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;gap:8px;overflow-x:auto}
+nav button{flex:none;font:700 16px/1 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:transparent;border:2px solid var(--rule);border-radius:999px;padding:0 18px;min-height:44px;cursor:pointer}
+nav button span{color:var(--dim);font-weight:400;margin-left:6px}
+nav button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+nav button[aria-pressed=true] span{color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#left{display:grid;gap:12px}
+@media(min-width:821px){#left{position:sticky;top:12px}}
+#mapbox{position:relative;background:#0a0f0c;border-radius:14px;overflow:hidden}
+#map{display:block;width:100%;height:clamp(340px,56vh,600px)}
+#map.photo image{filter:brightness(.62) saturate(.75)}
+#bgl path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#bgl .bg{fill:#f1f0ec}#bgl .gr{fill:#d3ead4;stroke:none}#bgl .wt{fill:#a9d3f2;stroke:none}
+#bgl .rv{stroke:#a9d3f2;stroke-width:calc(var(--k)*3px)}#bgl .st{stroke:#c3def3;stroke-width:calc(var(--k)*1.2px)}
+#bgl .rl{stroke:#bdbdbd;stroke-width:calc(var(--k)*1.6px)}
+#bgl .cv{stroke:#e0e0e0;stroke-width:calc(var(--k)*2.6px)}#bgl .fv{stroke:#fff;stroke-width:calc(var(--k)*1.4px)}
+#bgl .cu{stroke:#d8d8d8;stroke-width:calc(var(--k)*4px)}#bgl .fu{stroke:#fff;stroke-width:calc(var(--k)*2.6px)}
+#bgl .ct{stroke:#d0d0d0;stroke-width:calc(var(--k)*5.5px)}#bgl .ft{stroke:#fff;stroke-width:calc(var(--k)*4px)}
+#bgl .cs{stroke:#d0d0d0;stroke-width:calc(var(--k)*6px)}#bgl .fs{stroke:#fff;stroke-width:calc(var(--k)*4.5px)}
+#bgl .cp{stroke:#e9bc55;stroke-width:calc(var(--k)*7px)}#bgl .fp{stroke:#fde293;stroke-width:calc(var(--k)*5.4px)}
+#bgl .cm{stroke:#e4973f;stroke-width:calc(var(--k)*6.5px)}#bgl .fm{stroke:#f9b25a;stroke-width:calc(var(--k)*5px)}
+#bgl text{font-family:system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:calc(var(--k)*3px);stroke-linejoin:round}
+#bgl .lt{font-size:calc(var(--k)*14px);font-weight:700;fill:#4d4d4d}#bgl .lv{font-size:calc(var(--k)*12.5px);fill:#5f5f5f}
+#bgl .lh{font-size:calc(var(--k)*11px);fill:#7a7a7a}#bgl .lk{font-size:calc(var(--k)*11px);fill:#6d6d6d}
+#bgl .lw{font-size:calc(var(--k)*12px);fill:#3d7bb3;font-style:italic}
+#tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+#tools button,#tools a{font:700 14px/1 "Zen Kaku Gothic New",sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:0;background:rgba(10,15,12,.8);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+#tools button[aria-pressed=true]{background:#fff;color:#0e1712}
+#tools a{background:#ff3b30}
+.pin{cursor:pointer}
+.pin:focus{outline:none}
+.pin:focus-visible circle.o{stroke:#fff;stroke-width:3}
+#cap{position:absolute;left:12px;bottom:6px;font-size:13px;color:#fff;pointer-events:none;background:rgba(10,15,12,.75);padding:2px 8px;border-radius:6px}
+#legend{position:absolute;left:12px;bottom:36px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;background:rgba(10,15,12,.75);padding:6px 10px;border-radius:8px}
+#legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
+#prof{background:var(--band);border-radius:14px;padding:12px 14px 6px}
+#prof h3{margin:0;font-size:14px;color:var(--dim);font-weight:700}
+#prof svg{display:block;width:100%;height:200px;touch-action:pan-y;cursor:crosshair}
+#prof .ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+#pleg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+#pleg i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+#list{display:grid;gap:10px}
+.area{font:400 24px/1.2 "Dela Gothic One",sans-serif;margin:6px 0 2px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.area a{font:700 14px/1 "Zen Kaku Gothic New",sans-serif;color:var(--red);text-decoration:none;border:2px solid var(--red);border-radius:999px;padding:10px 14px}
+.info{background:var(--band);border-radius:12px;padding:14px;display:grid;gap:10px}
+.road{font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{display:grid}
+.stats b{font:400 26px/1.1 "Dela Gothic One",sans-serif}
+.stats b small{font:700 13px "Zen Kaku Gothic New",sans-serif;margin-left:2px}
+.stats span{font-size:13px;color:var(--dim)}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sub{font-size:14px;color:var(--dim)}
+.sub a{color:var(--line);text-underline-offset:3px}
+.card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;padding:12px 14px;background:var(--band);border-radius:12px;border:2px solid transparent;cursor:pointer}
+.card.on{border-color:var(--red)}
+.num{grid-row:span 4;width:36px;height:36px;border-radius:50%;background:var(--line);color:#0e1712;font-weight:700;display:grid;place-items:center}
+.card.on .num{background:var(--red);color:#fff}
+.nm{font-weight:700;line-height:1.4}
+.nt{color:var(--dim);font-size:14px}
+.tg{font-size:13px;color:var(--dim)}
+.tg i{font-style:normal;color:var(--red);border:1px solid var(--red);border-radius:4px;padding:0 6px;margin-left:6px}
+.card a{grid-column:2;font-size:14px;color:var(--line);text-underline-offset:3px;justify-self:start;padding:6px 0}
+.ov{background:var(--band);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;cursor:pointer;border:2px solid transparent}
+.ov:hover{border-color:var(--rule)}
+.ov b{font:400 20px/1.3 "Dela Gothic One",sans-serif}
+.ov span{color:var(--dim);font-size:14px;grid-column:1}
+.ov em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--red);font-weight:700}
+#load{padding:40px 0;color:var(--dim)}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 32px;color:var(--dim);font-size:13px}
+footer a{color:var(--line)}
+@media(prefers-reduced-motion:no-preference){.card,.ov{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>聖地巡礼<b>マップ</b></h1>
+  <p>projectD・聖地軽井沢・聖地秋名 のスポット 44か所・6つの峠</p>
+</header>
+<nav id="tabs" aria-label="峠"></nav>
+<main>
+  <div id="left">
+    <div id="mapbox"><svg id="map" role="img" aria-label="峠の地図"><g id="bgl"></g><g id="fgl"></g><g id="mhv"></g></svg>
+      <div id="legend"><span><i style="background:var(--c0)"></i>強</span><span><i style="background:var(--c1)"></i>中</span><span><i style="background:var(--c2)"></i>小</span><span><i id="lc3" style="background:var(--c3)"></i>直線</span></div>
+      <div id="cap"></div>
+      <div id="tools"><button id="lmap" aria-pressed="true">地図</button><button id="lphoto" aria-pressed="false">航空写真</button><a id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
+    <div id="prof" hidden><div class="ph"><h3>標高グラフ（勾配で色分け・なぞると地点を表示）</h3><div id="pleg"></div></div><svg id="psvg" role="img" aria-label="標高グラフ"></svg></div>
+  </div>
+  <section id="list" aria-live="polite"><p id="load">地図データを読み込み中…</p></section>
+</main>
+<footer>
+  データ元：スプレッドシート「project.k」の projectD・聖地軽井沢・聖地秋名 シート（軽井沢シートの5件は碓氷と同じ地点）。
+  航空写真・全体地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（全国最新写真・淡色地図）</a>。
+  峠ごとの地図・道路：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）のデータから作成。
+  標高：国土地理院 標高APIのデータを加工して作成。
+  距離・コーナー数・標高差はこのマップで描いた区間について計算したもので、コーナーは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
+  峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、Serpio 掲載の数値はリンク付きで併記しています。
+</footer>
+<script>
+{
+const AREAS=[
+{id:"akina",label:"秋名",kana:"秋名"},
+{id:"akagi",label:"赤城",kana:"赤城"},
+{id:"usui",label:"碓氷・軽井沢",kana:"碓氷"},
+{id:"myogi",label:"妙義",kana:"妙義"},
+{id:"shomaru",label:"正丸峠",kana:"正丸峠"},
+{id:"iroha",label:"いろは坂",kana:"いろは坂"}
+];
+const raw=[
+["秋名山 頂上（旧料金所跡・給水塔）",  36.483021, 138.89642, "ヤセオネ峠付近。旧・伊香保榛名道路の料金所跡で、1981年に無料化。今は給水塔だけが残る",  "https://www.google.com/maps/search/?api=1&query=36.483021,138.89642",  "akina"],
+["下りスタート地点",  36.48347, 138.896501, "「スタート10秒前！！」の地点。ヤセオネ峠 駐車場の位置。頭文字Dマンホールあり",  "https://www.google.com/maps/search/?api=1&query=36.48347,138.896501",  "akina"],
+["伊香保リンク入口（スケートリンク前）",  36.492113, 138.920168, "今はゲートがない（2016年時点ではゲートと看板あり）。座標はリンク本体の位置",  "https://www.google.com/maps/search/?api=1&query=36.492113,138.920168",  "akina"],
+["高根展望台",  36.492606, 138.906031, "第1話1コマ目の風景。木が伸びて5連ヘアピンは見えない（冬なら見えるかも）",  "https://www.google.com/maps/search/?api=1&query=36.492606,138.906031",  "akina"],
+["5連ヘアピン（入口）",  36.498021, 138.903974, "拓海(AE86) vs 啓介(FD3S)。実際は4連。走り屋対策の凸凹あり、きれいな溝はない。座標は概算",  "https://www.google.com/maps/search/?api=1&query=36.498021,138.903974",  "akina"],
+["5連ヘアピン（ラスト）",  36.501142, 138.905247, "拓海 vs 中里(R32)。中里がアンダーを出したヘアピンで、ここのガードレールだけ新しい。座標は概算",  "https://www.google.com/maps/search/?api=1&query=36.501142,138.905247",  "akina"],
+["溝落とし",  36.497678, 138.905094, "17番ヘアピン。漫画のような「溝」があるのはここ",  "https://www.google.com/maps/search/?api=1&query=36.497678,138.905094",  "akina"],
+["板金7万円コース",  36.498148, 138.90512, "「いってーな・・また板金7万円コースかな・・」の場所",  "https://www.google.com/maps/search/?api=1&query=36.498148,138.90512",  "akina"],
+["このバトルの結末はダブルクラッシュと行こうぜ！！",  36.500818, 138.909976, "拓海 vs 慎吾(EG6)のガムテープデスマッチ。ストレートの終わりで慎吾がクラッシュ",  "https://www.google.com/maps/search/?api=1&query=36.500818,138.909976",  "akina"],
+["ラインがクロスするぞォーッ",  36.497732, 138.912988, "拓海 vs 涼介(FC3S)。溝走りで追いつき、ラインが交差して決着。木が多く先が見えない",  "https://www.google.com/maps/search/?api=1&query=36.497732,138.912988",  "akina"],
+["ゴール地点（見晴下 駐車場・バス停）",  36.498131, 138.914871, "コメント欄によると伊香保で一番安い駐車場",  "https://www.google.com/maps/search/?api=1&query=36.498131,138.914871",  "akina"],
+["伊香保石段街",  36.497658, 138.916388, "拓海と樹が温泉まんじゅうを食べた階段。湯の花まんじゅうの看板は石段の中ほど",  "https://www.google.com/maps/search/?api=1&query=36.497658,138.916388",  "akina"],
+["伊香保神社",  36.495953, 138.915881, "石段街の一番上",  "https://www.google.com/maps/search/?api=1&query=36.495953,138.915881",  "akina"],
+["勝月堂（湯の花まんじゅう）",  36.496144, 138.915927, "作中のまんじゅうはここのものらしい。売り切れると閉店",  "https://www.google.com/maps/search/?api=1&query=36.496144,138.915927",  "akina"],
+["グリーン商店街",  null, null, "作中ではここに豆腐屋があるが実際にはない。石段街からロープウェイ乗り場方面。座標未確認",  "",  "akina"],
+["藤原とうふ店のモデル（藤野屋豆腐店跡）",  null, null, "渋川市に実在。2006年閉店、区画整理で取り壊し。座標未確認",  "",  "akina"],
+["伊香保おもちゃと人形 自動車博物館",  36.463581, 138.969506, "藤原とうふ店の外観がそのまま展示されている",  "https://www.google.com/maps/search/?api=1&query=36.463581,138.969506",  "akina"],
+["JR渋川駅",  36.490224, 139.00779, "駅前の女の子は秋山和美。2025年の訪問時は工事中",  "https://www.google.com/maps/search/?api=1&query=36.490224,139.00779",  "akina"],
+["FAST HAMBURGER（実際は薬局）",  null, null, "茂木なつきのバイト先（アニメの設定）。座標未確認",  "",  "akina"],
+["ガスト渋川店",  36.490853, 139.00302, "走り屋がたむろするファミレス。渋川市石原204-12",  "https://www.google.com/maps/search/?api=1&query=36.490853,139.00302",  "akina"],
+["ガソリンスタンド（モデルは東京）",  null, null, "拓海・樹・池谷先輩のバイト先。座標未確認",  "",  "akina"],
+["メロディ道路",  null, null, "頂上からさらに上がった先。座標未確認",  "",  "akina"],
+["県立秋名公園（榛名公園ビジターセンター）",  36.471711, 138.873813, "",  "https://www.google.com/maps/search/?api=1&query=36.471711,138.873813",  "akina"],
+["秋名山ロープウェイ（榛名山ロープウェイ）",  36.473524, 138.877514, "秋名富士（榛名富士）へ上がれる",  "https://www.google.com/maps/search/?api=1&query=36.473524,138.877514",  "akina"],
+["秋名湖（榛名湖）",  36.47528, 138.865906, "物語によく出てくる場所。トークや青春の場面",  "https://www.google.com/maps/search/?api=1&query=36.47528,138.865906",  "akina"],
+["おまえに教えてやる これは講習会（セミナー）だ",  36.543849, 139.168029, "",  "https://maps.app.goo.gl/Covbh3ggm1iWtP6r5",  "akagi"],
+["さよなら大好きなハチロク",  36.532799, 139.163948, "",  "https://maps.app.goo.gl/qdogNcB3cv6zPBP9A",  "akagi"],
+["右コーナーが ヘタクソだってことさ！！",  36.527329, 139.153222, "",  "https://maps.app.goo.gl/JHSWitSLHpi41tC89",  "akagi"],
+["プロジェクトD打ち上げ",  36.548398, 139.184669, "",  "https://maps.app.goo.gl/Uc2yGJowgz7c5oxu5",  "akagi"],
+["おぎのや 駐車場",  36.335389, 138.738831, "",  "https://maps.app.goo.gl/kNT7uzwfBVYLSAhm9",  "usui"],
+["碓氷 スタート地点",  36.344543, 138.650696, "群馬県と長野県（軽井沢町）の県境・碓氷峠",  "https://www.google.com/maps/search/?api=1&query=36.344543,138.650696",  "usui"],
+["対向車なし！！ハデに行こうよ真子！！GO！！",  36.352578, 138.671735, "",  "https://maps.app.goo.gl/dwFXHE6PoQiYuf8G7",  "usui"],
+["めがね橋",  36.358068, 138.698203, "",  "https://maps.app.goo.gl/Qo3giUkyUHKYSKk9A",  "usui"],
+["やばい真子ォ！！これ突っこみすぎ",  36.355708, 138.705201, "",  "https://maps.app.goo.gl/Lfpv7uPBEmHWJY5B7",  "usui"],
+["珈琲館旦念亭",  36.344239, 138.636379, "",  "https://maps.app.goo.gl/DMvpjqKy3sQvXLGv6",  "usui"],
+["オレのFDが‥行けると教えてくれてる‥！！",  36.285125, 138.740402, "",  "https://maps.app.goo.gl/KquqTLPep1uWd5Gn7",  "myogi"],
+["県立妙義公園第一駐車場",  36.282712, 138.738847, "",  "https://maps.app.goo.gl/ixrC5TSUcDfMWKei6",  "myogi"],
+["中里毅vs高橋啓介 スタート地点",  36.299816, 138.765476, "",  "https://maps.app.goo.gl/A1eAj3TCiSMei79U9",  "myogi"],
+["奥村茶屋",  35.941932, 139.160863, "移りゆく季節のなかで",  "https://maps.app.goo.gl/BdZazynbes4e88ts7",  "shomaru"],
+["ここは追い抜きとか そういうのは なしなんだよ!!",  35.943625, 139.165845, "",  "https://maps.app.goo.gl/1WGvRrpZfnF1pCtV8",  "shomaru"],
+["オキテ破りの地元走り！！",  36.74655, 139.514043, "インベタのさらにインというのは空中に描くラインだ！！",  "https://maps.app.goo.gl/U8WfLhHQjQ3heokB7",  "iroha"],
+["応用ミゾ走り",  36.743909, 139.517818, "",  "https://maps.app.goo.gl/yJhK8JtyGipkPvfg7",  "iroha"],
+["小柏戦決着橋",  36.743588, 139.519985, "",  "https://maps.app.goo.gl/TDFNCrHtcjQCh1Gp9",  "iroha"],
+["曲がる！！曲がってくれオレのハチロク！！",  36.7432, 139.521152, "カウンターアタック失敗",  "https://maps.app.goo.gl/DEGDut1ksDUTLpk47",  "iroha"]
+];
+const spots=raw.map(r=>({name:r[0],lat:r[1],lng:r[2],note:r[3],url:r[4],area:r[5],kz:r[5]==="usui",ak:r[5]==="akina",has:r[1]!=null}));
+const CL=["#ff3b30","#ff9f0a","#ffd60a","#f4f4f0"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const svg=$("map"),tabs=$("tabs"),list=$("list"),cap=$("cap"),prof=$("prof"),psvg=$("psvg");
+const areaOf=id=>AREAS.find(a=>a.id===id);
+const wx=(lon,z)=>(lon+180)/360*256*2**z;
+const wy=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+const route=ss=>"https://www.google.com/maps/dir/"+ss.map(s=>s.lat+","+s.lng).join("/");
+const inB=(id,s)=>{const b=D[id].bbox;return s.has&&s.lat>=b[0]-1e-6&&s.lat<=b[2]+1e-6&&s.lng>=b[1]-1e-6&&s.lng<=b[3]+1e-6};
+const routeSpots=id=>D[id].spots.filter(x=>inB(id,spots[x[0]])).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,10).map(x=>spots[x[0]]);
+let D=null,cur="akina",sel=-1,layer="map";const BASE={},bgl=$("bgl"),fgl=$("fgl");
+try{if(localStorage.getItem("seichi-layer")==="photo")layer="photo"}catch(e){}
+
+tabs.innerHTML=AREAS.map(a=>{
+  const c=spots.filter(s=>s.area===a.id).length;
+  return `<button data-id="${a.id}" aria-pressed="false">${a.label}<span>${c}</span></button>`}).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;location.hash=b.dataset.id});
+
+function stats(a){
+  const d=D[a.id],km=d.len/1000;
+  return `<div class="stats">
+    <div><b>${km.toFixed(1)}<small>km</small></b><span>距離</span></div>
+    <div><b>${d.corners}</b><span>コーナー</span></div>
+    <div><b>${d.diff}<small>m</small></b><span>標高差</span></div>
+    <div><b>${(d.corners/km).toFixed(1)}</b><span>1kmあたり</span></div></div>`;
+}
+function serpio(a){
+  const s=D[a.id].serpio;
+  return s?`Serpio「${esc(s[1])}」：${esc(s[2])}　<a href="https://serpio.homisoftware.net/touge/${esc(s[0])}" target="_blank" rel="noopener">Serpioで3Dを見る</a>`:'Serpioには未掲載の峠です';
+}
+function renderList(){
+  if(cur==="all"){
+    list.innerHTML=AREAS.map(a=>{const d=D[a.id];return `<div class="ov" data-a="${a.id}" role="button" tabindex="0">
+      <b>${a.label}</b><em>${spots.filter(s=>s.area===a.id).length}か所</em>
+      <span>${esc(d.road)}</span><span>${(d.len/1000).toFixed(1)}km・コーナー${d.corners}・標高差${d.diff}m</span></div>`}).join('');
+    return;
+  }
+  const a=areaOf(cur),d=D[cur],ss=spots.filter(s=>s.area===cur);
+  const pos=new Map(d.spots.map(x=>[x[0],x]));
+  list.innerHTML=`<h2 class="area">${a.label}<a href="${route(routeSpots(cur))}" target="_blank" rel="noopener">この順に巡るルート</a></h2>
+  <div class="info"><div class="road">${esc(d.road)}</div>${stats(a)}
+    <div class="sub">標高 ${d.elev[0].toLocaleString()}〜${d.elev[1].toLocaleString()}m・最大勾配 ${Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs)).toFixed(1)}%</div><div class="sub">${serpio(a)}</div></div>`+
+  ss.map(s=>{const i=spots.indexOf(s),p=pos.get(i);
+    const where=!s.has?'座標未確認・地図には未表示':p?(!inB(cur,s)?`ルートから約${(p[2]/1000).toFixed(1)}km・地図の範囲外`:p[2]>200?`ルートから約${(p[2]/1000).toFixed(1)}km`:`ルート上 ${(p[1]/1000).toFixed(1)}km地点`):'';
+    return `<div class="card${i===sel?' on':''}" data-i="${i}">
+    <div class="num">${i+1}</div><div class="nm">${esc(s.name)}</div>
+    ${s.note?`<div class="nt">${esc(s.note)}</div>`:''}
+    <div class="tg">${where}${s.kz?'<i>聖地軽井沢</i>':''}${s.ak?'<i>聖地秋名</i>':''}</div>
+    ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Googleマップで開く</a>`:''}</div>`}).join('');
+}
+list.addEventListener('click',e=>{if(e.target.closest('a'))return;
+  const o=e.target.closest('.ov');if(o){location.hash=o.dataset.a;return}
+  const c=e.target.closest('.card');if(c)pick(+c.dataset.i,false)});
+list.addEventListener('keydown',e=>{const o=e.target.closest('.ov');if(o&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.hash=o.dataset.a}});
+
+function draw(){
+  if(!D)return;
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const ov=cur==="all",T=ov?D._overview.tiles:D[cur].tiles,z=T.z;
+  // fit box
+  let la0,lo0,la1,lo1;
+  if(ov){la0=35.9;la1=36.78;lo0=138.6;lo1=139.58}else[la0,lo0,la1,lo1]=D[cur].bbox;
+  let X0=wx(lo0,z),X1=wx(lo1,z),Y0=wy(la1,z),Y1=wy(la0,z);
+  const padF=ov?0.08:0.12;let bw=(X1-X0)*(1+padF*2)+40,bh=(Y1-Y0)*(1+padF*2)+40;
+  const ar=W/H;if(bw/bh>ar)bh=bw/ar;else bw=bh*ar;
+  let cx=(X0+X1)/2,cy=(Y0+Y1)/2;
+  const tx0=T.x0*256,tx1=(T.x1+1)*256,ty0=T.y0*256,ty1=(T.y1+1)*256;
+  if(bw>tx1-tx0){bw=tx1-tx0;bh=bw/ar}if(bh>ty1-ty0){bh=ty1-ty0;bw=bh*ar}
+  cx=Math.min(Math.max(cx,tx0+bw/2),tx1-bw/2);cy=Math.min(Math.max(cy,ty0+bh/2),ty1-bh/2);
+  const vx=cx-bw/2,vy=cy-bh/2,k=bw/W;
+  svg.setAttribute('viewBox',`${vx} ${vy} ${bw} ${bh}`);
+  svg.style.setProperty('--k',k);
+  const dir=ov?"overview":cur,vec=layer==="map"&&!ov,key=dir+layer+(vec&&BASE[dir]?"v":"");
+  if(bgl.dataset.key!==key){
+    let b='';
+    if(vec){
+      if(BASE[dir])b=BASE[dir];
+      else{b=`<rect x="${tx0}" y="${ty0}" width="${tx1-tx0}" height="${ty1-ty0}" class="bg"/>`;
+        if(!BASE[dir+"_p"])BASE[dir+"_p"]=fetch(`base/${dir}.svg`).then(r=>r.text()).then(t=>{BASE[dir]=t;draw()}).catch(()=>{})}
+    }else for(let x=T.x0;x<=T.x1;x++)for(let y=T.y0;y<=T.y1;y++)
+      b+=`<image href="tiles/${dir}/${layer==="map"?"p":""}${z}_${x}_${y}.${layer==="map"?"png":"jpg"}" x="${x*256}" y="${y*256}" width="256.6" height="256.6"/>`;
+    if(ov&&layer==="map")b+=`<rect x="${tx0}" y="${ty0}" width="${tx1-tx0}" height="${ty1-ty0}" fill="#f1f0ec" opacity=".45"/>`;
+    bgl.innerHTML=b;bgl.dataset.key=key;
+  }
+  let o='';
+  const P=(la,lo)=>[wx(lo,z),wy(la,z)];
+  const line=(pts)=>pts.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const ids=ov?AREAS.map(a=>a.id):[cur];
+  for(const id of ids){
+    const sg=D[id].segs;
+    o+=`<polyline points="${line(sg.flatMap(s=>s[1]))}" fill="none" stroke="${layer==="map"?"#fff":"#000"}" stroke-opacity="${layer==="map"?.95:.55}" stroke-width="${(ov?7:layer==="map"?10:11)*k}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(ov)o+=`<polyline points="${line(sg.flatMap(s=>s[1]))}" fill="none" stroke="#ff3b30" stroke-width="${4*k}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    else for(const [c,pts] of sg)o+=`<polyline points="${line(pts)}" fill="none" stroke="${c===3&&layer==="map"?"#1a73e8":CL[c]}" stroke-width="${(c===3?4:6)*k}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  if(ov){
+    for(const a of AREAS){
+      const pts=D[a.id].segs.flatMap(s=>s[1]),m=pts[Math.floor(pts.length/2)],[x,y]=P(m[0],m[1]),n=spots.filter(s=>s.area===a.id).length;
+      const left=a.id==="myogi"||x>vx+bw*0.62,r=18*k;
+      o+=`<g class="pin" tabindex="0" role="button" aria-label="${a.label} ${n}か所" data-a="${a.id}">
+      <circle cx="${x}" cy="${y}" r="${r*1.7}" fill="#ff3b30" opacity=".25"/><circle class="o" cx="${x}" cy="${y}" r="${r}" fill="#ff3b30" stroke="#fff" stroke-width="${2*k}"/>
+      <text x="${x}" y="${y+6*k}" text-anchor="middle" fill="#fff" font-size="${17*k}" font-weight="700">${n}</text>
+      <text x="${left?x-r*1.8:x+r*1.8}" y="${y+7*k}" text-anchor="${left?'end':'start'}" fill="#fff" font-size="${20*k}" font-family="Dela Gothic One,sans-serif" paint-order="stroke" stroke="#000" stroke-opacity=".6" stroke-width="${4*k}">${a.label}</text></g>`}
+  }else{
+    const ss=spots.filter(s=>s.area===cur&&s.has);
+    for(const s of ss){const i=spots.indexOf(s),[x,y]=P(s.lat,s.lng),on=i===sel,r=15*k;
+      o+=`<g class="pin" tabindex="0" role="button" aria-label="${i+1} ${esc(s.name)}" data-i="${i}">
+      ${on?`<circle cx="${x}" cy="${y}" r="${r*1.8}" fill="#ff3b30" opacity=".35"/>`:''}
+      <circle class="o" cx="${x}" cy="${y}" r="${r}" fill="${on?'#ff3b30':'#f4f4f0'}" stroke="#0e1712" stroke-width="${2*k}"/>
+      <text x="${x}" y="${y+5.5*k}" text-anchor="middle" fill="${on?'#fff':'#0e1712'}" font-size="${15*k}" font-weight="700">${i+1}</text></g>`}
+    if(sel>=0&&spots[sel].area===cur&&spots[sel].has){
+      const s=spots[sel],[x,y]=P(s.lat,s.lng),left=x>vx+bw/2,t=s.name.length>20?s.name.slice(0,19)+'…':s.name;
+      o+=`<text x="${left?x-24*k:x+24*k}" y="${y-20*k}" text-anchor="${left?'end':'start'}" fill="#fff" font-size="${15*k}" font-weight="700" paint-order="stroke" stroke="#0a0f0c" stroke-width="${5*k}">${esc(t)}</text>`}
+  }
+  // scale bar
+  const mpp=156543.03*Math.cos(cy2lat(cy,z)*Math.PI/180)/2**z,mPerScreenPx=mpp*k;
+  const nice=[50,100,200,500,1000,2000,5000,10000,20000,50000].find(v=>v/mPerScreenPx>70)||50000,sw=nice/mpp;
+  o+=`<g transform="translate(${vx+bw-sw-18*k},${vy+bh-20*k})"><rect width="${sw}" height="${5*k}" fill="#fff" stroke="#000" stroke-width="${1.5*k}"/><text x="${sw}" y="${-8*k}" text-anchor="end" fill="#fff" font-size="${13*k}" paint-order="stroke" stroke="#000" stroke-width="${3*k}">${nice<1000?nice+' m':nice/1000+' km'}</text></g>`;
+  fgl.innerHTML=o;$("mhv").innerHTML="";MV=ov?null:{z,k};
+  svg.classList.toggle("photo",layer==="photo");
+  $("lmap").setAttribute("aria-pressed",String(layer==="map"));$("lphoto").setAttribute("aria-pressed",String(layer==="photo"));
+  const gc=[cy2lat(cy,z),(cx/256/2**z*360-180)],gz=Math.round(z+Math.log2(256/256)-Math.log2(k));
+  $("gmap").href=sel>=0&&!ov&&spots[sel].url?spots[sel].url:`https://www.google.com/maps/@?api=1&map_action=map&center=${gc[0].toFixed(5)},${gc[1].toFixed(5)}&zoom=${Math.max(8,Math.min(17,gz))}&basemap=${layer==="map"?"roadmap":"satellite"}`;
+  $("gmap").textContent=sel>=0&&!ov&&spots[sel].url?"このスポットをGoogleマップで":"Googleマップで開く";
+  $("legend").hidden=ov;$("lc3").style.background=layer==="map"?"#1a73e8":"var(--c3)";
+  cap.textContent=ov?"峠を押すと拡大":"番号を押すとスポットを選択";
+  drawProf();
+}
+function star(x,y,r){let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(1)+","+(y+q*Math.sin(a)).toFixed(1)}return d+"Z"}
+function cy2lat(Y,z){const n=Math.PI-2*Math.PI*Y/256/2**z;return Math.atan(Math.sinh(n))*180/Math.PI}
+
+const GC=["#7ccf8e","#ffd60a","#ff9f0a","#ff3b30"],GL=["3%未満","3〜6%","6〜9%","9%以上"];
+function grades(pr){const n=pr.length,w=3;return pr.map((p,j)=>{const a=pr[Math.max(0,j-w)],b=pr[Math.min(n-1,j+w)];return b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*100:0})}
+const gcls=g=>{g=Math.abs(g);return g<3?0:g<6?1:g<9?2:3};
+let PV=null,MV=null;
+function drawProf(){
+  if(!D)return;
+  if(cur==="all"){prof.hidden=true;return}
+  prof.hidden=false;
+  const d=D[cur],W=psvg.clientWidth,H=psvg.clientHeight;if(!W)return;
+  const pr=d.profile,L=pr[pr.length-1][0],gr=d._g||(d._g=grades(pr));
+  const span=d.elev[1]-d.elev[0],gs=span>600?200:span>250?100:50,e0=Math.floor(d.elev[0]/gs)*gs,e1=Math.ceil(d.elev[1]/gs)*gs;
+  const l=48,r=10,t=26,b=24,X=v=>l+v/L*(W-l-r),Y=e=>t+(1-(e-e0)/(e1-e0))*(H-t-b),base=Y(e0);
+  let o='';
+  for(let e=e0;e<=e1;e+=gs)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="#2a3d31"/><text x="${l-6}" y="${Y(e)+4}" text-anchor="end" fill="#9fb3a6" font-size="12">${e.toLocaleString()}m</text>`;
+  const step=L>10000?2000:1000;
+  for(let v=0;v<=L;v+=step)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${base}" stroke="#2a3d31" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#9fb3a6" font-size="12">${v/1000}km</text>`;
+  // filled area per grade run
+  let k=0;
+  while(k<pr.length-1){const c=gcls(gr[k]);let m=k;while(m<pr.length-1&&gcls(gr[m])===c)m++;
+    const seg=pr.slice(k,m+1),ps=seg.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+    o+=`<polygon points="${X(seg[0][0]).toFixed(1)},${base} ${ps} ${X(seg[seg.length-1][0]).toFixed(1)},${base}" fill="${GC[c]}" opacity=".22"/><polyline points="${ps}" fill="none" stroke="${GC[c]}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    k=m}
+  const el=v=>{let j=pr.findIndex(p=>p[0]>=v);if(j<=0)return pr[0][1];const a=pr[j-1],c=pr[j];return a[1]+(c[1]-a[1])*(v-a[0])/(c[0]-a[0]||1)};
+  for(const [i,dist,off] of d.spots.filter(q=>q[2]<=200&&!d.spots.some(r=>r!==q&&r[2]<q[2]&&Math.abs(r[1]-q[1])<60))){const x=X(dist),y=Y(el(dist)),on=i===sel;
+    o+=`<line x1="${x}" x2="${x}" y1="${y}" y2="${t-10}" stroke="${on?'#ff3b30':'#9fb3a6'}" stroke-dasharray="2 3"/>
+    <circle cx="${x}" cy="${t-12}" r="9" fill="${on?'#ff3b30':'#f4f4f0'}"/><text x="${x}" y="${t-8}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?'#fff':'#0e1712'}">${i+1}</text>`}
+  o+='<g id="phv"></g>';
+  psvg.setAttribute('viewBox',`0 0 ${W} ${H}`);psvg.innerHTML=o;
+  $("pleg").innerHTML=GC.map((c,i)=>`<span><i style="background:${c}"></i>${GL[i]}</span>`).join('');
+  PV={X,Y,l,r,t,base,W,L,pr,gr};
+}
+function hoverAt(clientX){
+  if(!PV)return;const R=psvg.getBoundingClientRect(),x=(clientX-R.left)*(PV.W/R.width);
+  const v=Math.max(0,Math.min(PV.L,(x-PV.l)/(PV.W-PV.l-PV.r)*PV.L));
+  let j=0;for(let a=0,b=PV.pr.length-1;a<=b;){const m=(a+b)>>1;if(PV.pr[m][0]<v){j=m;a=m+1}else b=m-1}
+  if(j<PV.pr.length-1&&Math.abs(PV.pr[j+1][0]-v)<Math.abs(PV.pr[j][0]-v))j++;
+  const p=PV.pr[j],g=PV.gr[j],px=PV.X(p[0]),py=PV.Y(p[1]);
+  const txt=`${(p[0]/1000).toFixed(2)}km・${Math.round(p[1]).toLocaleString()}m・勾配${g>0?'+':''}${g.toFixed(1)}%`,tw=txt.length*7.2+16,tx=Math.min(Math.max(px-tw/2,PV.l),PV.W-PV.r-tw);
+  $("phv").innerHTML=`<line x1="${px}" x2="${px}" y1="${PV.t}" y2="${PV.base}" stroke="#fff" stroke-opacity=".7"/><circle cx="${px}" cy="${py}" r="5" fill="${GC[gcls(g)]}" stroke="#fff" stroke-width="2"/>
+  <rect x="${tx}" y="${Math.max(py-36,2)}" width="${tw}" height="22" rx="6" fill="#0e1712" stroke="#2a3d31"/><text x="${tx+8}" y="${Math.max(py-36,2)+15}" fill="#fff" font-size="12" font-weight="700">${txt}</text>`;
+  if(MV){const X=(p[3]+180)/360*256*2**MV.z,s=Math.sin(p[2]*Math.PI/180),Y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**MV.z;
+    $("mhv").innerHTML=`<circle cx="${X}" cy="${Y}" r="${11*MV.k}" fill="${GC[gcls(g)]}" opacity=".35"/><circle cx="${X}" cy="${Y}" r="${6*MV.k}" fill="#fff" stroke="#0e1712" stroke-width="${2.5*MV.k}"/>`}
+}
+function hoverOff(){const h=$("phv");if(h)h.innerHTML='';$("mhv").innerHTML=''}
+psvg.addEventListener('pointermove',e=>hoverAt(e.clientX));
+psvg.addEventListener('pointerdown',e=>hoverAt(e.clientX));
+psvg.addEventListener('pointerleave',hoverOff);
+
+for(const [id,l] of [["lmap","map"],["lphoto","photo"]])$(id).addEventListener("click",()=>{layer=l;try{localStorage.setItem("seichi-layer",l)}catch(e){}draw()});
+svg.addEventListener('click',e=>{const g=e.target.closest('.pin');if(!g)return;if(g.dataset.a)location.hash=g.dataset.a;else pick(+g.dataset.i,true)});
+svg.addEventListener('keydown',e=>{if(e.key==="Enter"||e.key===" "){const g=e.target.closest('.pin');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+
+function pick(i,scroll){
+  sel=sel===i?-1:i;renderList();draw();
+  if(scroll&&sel>=0)list.querySelector(`.card[data-i="${sel}"]`)?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+function go(id){cur=areaOf(id)?id:"akina";sel=-1;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.id===cur));if(D){renderList();draw()}}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const ro2=new ResizeObserver(drawProf);ro2.observe(psvg);
+go(location.hash.slice(1));
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;go(cur)}).catch(()=>{list.innerHTML='<p id="load">地図データを読み込めませんでした。ページを再読み込みしてください。</p>'});
+}
+</script>
+</body>
+</html>
