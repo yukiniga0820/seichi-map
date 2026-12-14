@@ -220,7 +220,7 @@ function renderList(){
   const pos=new Map(d.spots.map(x=>[x[0],x]));
   list.innerHTML=`<h2 class="area">${a.label}<a href="${route(routeSpots(cur))}" target="_blank" rel="noopener">この順に巡るルート</a></h2>
   <div class="info"><div class="road">${esc(d.road)}</div>${stats(a)}
-    <div class="sub">地図のルート ${(d.len/1000).toFixed(1)}km・標高 ${d.elev[0].toLocaleString()}〜${d.elev[1].toLocaleString()}m・最大勾配 ${Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs)).toFixed(1)}%</div><div class="sub">${serpio(a)}</div></div>`+
+    <div class="sub">地図のルート ${(d.len/1000).toFixed(1)}km・標高 ${d.elev[0].toLocaleString()}〜${d.elev[1].toLocaleString()}m・最大勾配 ${Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs)).toFixed(1)}%</div></div>`+
   ss.map(s=>{const i=spots.indexOf(s),p=pos.get(i);
     const where=!s.has?'座標未確認・地図には未表示':p?(!inB(cur,s)?`ルートから約${(p[2]/1000).toFixed(1)}km・地図の範囲外`:p[2]>200?`ルートから約${(p[2]/1000).toFixed(1)}km`:`ルート上 ${(p[1]/1000).toFixed(1)}km地点`):'';
     return `<div class="card${i===sel?' on':''}" data-i="${i}">
