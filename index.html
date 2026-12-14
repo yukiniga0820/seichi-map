@@ -56,8 +56,7 @@ main{max-width:1240px;margin:0 auto;padding:8px 20px 40px;display:grid;grid-temp
 #zoom button{width:40px;height:40px;border:0;background:rgba(10,15,12,.85);color:#fff;font:700 20px/1 sans-serif;cursor:pointer}
 #zoom button+button{border-top:1px solid #2a3d31}
 #zoom button:hover{background:#1f2b24}
-#cap{position:absolute;left:12px;bottom:6px;font-size:13px;color:#fff;pointer-events:none;background:rgba(10,15,12,.75);padding:2px 8px;border-radius:6px}
-#legend{position:absolute;left:12px;bottom:36px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;background:rgba(10,15,12,.75);padding:6px 10px;border-radius:8px}
+#legend{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;background:rgba(10,15,12,.75);padding:6px 10px;border-radius:8px}
 #legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:5px}
 #prof{background:var(--band);border-radius:14px;padding:12px 14px 6px}
 #prof h3{margin:0;font-size:14px;color:var(--dim);font-weight:700}
@@ -108,7 +107,6 @@ footer a{color:var(--line)}
     <div id="mapbox"><svg id="map" role="img" aria-label="峠の地図"><g id="bgl"></g><g id="fgl"></g><g id="mhv"></g></svg>
       <div id="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">−</button><button id="zfit" aria-label="ルート全体を表示" title="ルート全体を表示">⤢</button></div>
       <div id="legend"><span><i style="background:var(--c0)"></i>強</span><span><i style="background:var(--c1)"></i>中</span><span><i style="background:var(--c2)"></i>小</span><span><i id="lc3" style="background:var(--c3)"></i>直線</span></div>
-      <div id="cap"></div>
       <div id="tools"><button id="lmap" aria-pressed="true">地図</button><button id="lphoto" aria-pressed="false">航空写真</button><a id="gmap" href="https://www.google.com/maps" target="_blank" rel="noopener">Googleマップで開く</a></div></div>
     <div id="prof" hidden><div class="ph"><h3>標高グラフ（勾配で色分け・なぞると地点を表示）</h3><div id="pleg"></div></div><svg id="psvg" role="img" aria-label="標高グラフ"></svg></div>
   </div>
@@ -182,7 +180,7 @@ const spots=raw.map(r=>({name:r[0],lat:r[1],lng:r[2],note:r[3],url:r[4],area:r[5
 const CL=["#ff3b30","#ff9f0a","#ffd60a","#f4f4f0"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const svg=$("map"),tabs=$("tabs"),list=$("list"),cap=$("cap"),prof=$("prof"),psvg=$("psvg");
+const svg=$("map"),tabs=$("tabs"),list=$("list"),prof=$("prof"),psvg=$("psvg");
 const areaOf=id=>AREAS.find(a=>a.id===id);
 const wx=(lon,z)=>(lon+180)/360*256*2**z;
 const wy=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
@@ -306,7 +304,6 @@ function draw(fast){
   $("gmap").href=sel>=0&&!ov&&spots[sel].url?spots[sel].url:`https://www.google.com/maps/@?api=1&map_action=map&center=${gc[0].toFixed(5)},${gc[1].toFixed(5)}&zoom=${Math.max(8,Math.min(17,gz))}&basemap=${layer==="map"?"roadmap":"satellite"}`;
   $("gmap").textContent=sel>=0&&!ov&&spots[sel].url?"このスポットをGoogleマップで":"Googleマップで開く";
   $("legend").hidden=ov;$("lc3").style.background=layer==="map"?"#1a73e8":"var(--c3)";
-  cap.textContent=ov?"峠を押すと拡大":(matchMedia("(pointer:coarse)").matches?"ピンチで拡大・ドラッグで移動":"ホイールで拡大・ドラッグで移動");
   if(!fast)drawProf();
 }
 function star(x,y,r){let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;d+=(i?"L":"M")+(x+q*Math.cos(a)).toFixed(1)+","+(y+q*Math.sin(a)).toFixed(1)}return d+"Z"}
