@@ -119,6 +119,7 @@ footer a{color:var(--line)}
   標高：国土地理院 標高APIのデータを加工して作成。
   距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠のみこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
   峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、数値の出典として各峠に Serpio へのリンクを付けています。
+  真鶴のコース（MFG第三戦 ザ・ペニンシュラ真鶴）は、マツジンさんの<a href="https://minkara.carview.co.jp/userid/1798979/blog/48897767/" target="_blank" rel="noopener">聖地巡礼ブログ</a>とコースマップを参考に、OpenStreetMap の道路に合わせて描いています。
 </footer>
 <script>
 {
@@ -128,7 +129,8 @@ const AREAS=[
 {id:"usui",label:"碓氷・軽井沢",kana:"碓氷"},
 {id:"myogi",label:"妙義",kana:"妙義"},
 {id:"shomaru",label:"正丸峠",kana:"正丸峠"},
-{id:"iroha",label:"いろは坂",kana:"いろは坂"}
+{id:"iroha",label:"いろは坂",kana:"いろは坂"},
+{id:"manazuru",label:"真鶴",kana:"まなづる"}
 ];
 const raw=[
 ["秋名山 頂上（旧料金所跡・給水塔）",  36.483021, 138.89642, "ヤセオネ峠付近。旧・伊香保榛名道路の料金所跡で、1981年に無料化。今は給水塔だけが残る",  "https://www.google.com/maps/search/?api=1&query=36.483021,138.89642",  "akina"],
@@ -174,7 +176,12 @@ const raw=[
 ["オキテ破りの地元走り！！",  36.74655, 139.514043, "インベタのさらにインというのは空中に描くラインだ！！",  "https://maps.app.goo.gl/U8WfLhHQjQ3heokB7",  "iroha"],
 ["応用ミゾ走り",  36.743909, 139.517818, "",  "https://maps.app.goo.gl/yJhK8JtyGipkPvfg7",  "iroha"],
 ["小柏戦決着橋",  36.743588, 139.519985, "",  "https://maps.app.goo.gl/TDFNCrHtcjQCh1Gp9",  "iroha"],
-["曲がる！！曲がってくれオレのハチロク！！",  36.7432, 139.521152, "カウンターアタック失敗",  "https://maps.app.goo.gl/DEGDut1ksDUTLpk47",  "iroha"]
+["曲がる！！曲がってくれオレのハチロク！！",  36.7432, 139.521152, "カウンターアタック失敗",  "https://maps.app.goo.gl/DEGDut1ksDUTLpk47",  "iroha"],
+["スタート／ゴール（真鶴道路料金所）",  35.1703438, 139.1429695, "MFG第三戦 ザ・ペニンシュラ真鶴のスタートとゴール。真鶴ブルーラインの料金所（普通車200円・ETC不可）",  "https://www.google.com/maps/search/?api=1&query=35.1703438,139.1429695",  "manazuru"],
+["吉浜橋交差点（180°ターン）",  35.1462971, 139.1152601, "セクター1の終わり。MFGではここでUターン（実際の交差点はUターン禁止）",  "https://www.google.com/maps/search/?api=1&query=35.1462971,139.1152601",  "manazuru"],
+["真鶴駅前交差点",  35.156513, 139.1327847, "右折して真鶴半島へ。半島を一周して戻ってくると第二180°ターン",  "https://www.google.com/maps/search/?api=1&query=35.156513,139.1327847",  "manazuru"],
+["真鶴 貴船神社",  35.1499276, 139.1461552, "半島区間（セクター3）の途中にある神社",  "https://www.google.com/maps/search/?api=1&query=35.1499276,139.1461552",  "manazuru"],
+["真鶴町役場（役場前コーナー）",  35.15853, 139.1372337, "セクター3の終わり近く。ここを抜けると真鶴駅前に戻る",  "https://www.google.com/maps/search/?api=1&query=35.15853,139.1372337",  "manazuru"]
 ];
 const spots=raw.map(r=>({name:r[0],lat:r[1],lng:r[2],note:r[3],url:r[4],area:r[5],kz:r[5]==="usui",ak:r[5]==="akina",has:r[1]!=null}));
 const CL=["#ff3b30","#ff9f0a","#ffd60a","#f4f4f0"];
