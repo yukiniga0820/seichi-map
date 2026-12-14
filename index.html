@@ -117,8 +117,8 @@ footer a{color:var(--line)}
   航空写真・全体地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（全国最新写真・淡色地図）</a>。
   峠ごとの地図・道路：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）のデータから作成。
   標高：国土地理院 標高APIのデータを加工して作成。
-  距離・コーナー数・標高差はこのマップで描いた区間について計算したもので、コーナーは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
-  峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、Serpio 掲載の数値はリンク付きで併記しています。
+  距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠のみこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
+  峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、数値の出典として各峠に Serpio へのリンクを付けています。
 </footer>
 <script>
 {
@@ -195,8 +195,10 @@ tabs.innerHTML=AREAS.map(a=>{
   return `<button data-id="${a.id}" aria-pressed="false">${a.label}<span>${c}</span></button>`}).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;location.hash=b.dataset.id});
 
+function sv(a){const d=D[a.id],s=d.serpio,m=s&&s[2].match(/([\d.]+)km.*?コーナー(\d+).*?標高差(\d+)m/);
+  return m?{km:+m[1],corners:+m[2],diff:+m[3]}:{km:d.len/1000,corners:d.corners,diff:d.diff}}
 function stats(a){
-  const d=D[a.id],km=d.len/1000;
+  const v=sv(a),km=v.km,d={corners:v.corners,diff:v.diff};
   return `<div class="stats">
     <div><b>${km.toFixed(1)}<small>km</small></b><span>距離</span></div>
     <div><b>${d.corners}</b><span>コーナー</span></div>
@@ -205,20 +207,20 @@ function stats(a){
 }
 function serpio(a){
   const s=D[a.id].serpio;
-  return s?`Serpio「${esc(s[1])}」：${esc(s[2])}　<a href="https://serpio.homisoftware.net/touge/${esc(s[0])}" target="_blank" rel="noopener">Serpioで3Dを見る</a>`:'Serpioには未掲載の峠です';
+  return s?`距離・コーナー・標高差は Serpio「${esc(s[1])}」の数値　<a href="https://serpio.homisoftware.net/touge/${esc(s[0])}" target="_blank" rel="noopener">Serpioで3Dを見る</a>`:'Serpio未掲載のため、数値はこのマップの区間で計測';
 }
 function renderList(){
   if(cur==="all"){
     list.innerHTML=AREAS.map(a=>{const d=D[a.id];return `<div class="ov" data-a="${a.id}" role="button" tabindex="0">
       <b>${a.label}</b><em>${spots.filter(s=>s.area===a.id).length}か所</em>
-      <span>${esc(d.road)}</span><span>${(d.len/1000).toFixed(1)}km・コーナー${d.corners}・標高差${d.diff}m</span></div>`}).join('');
+      <span>${esc(d.road)}</span><span>${sv(a).km.toFixed(1)}km・コーナー${sv(a).corners}・標高差${sv(a).diff}m</span></div>`}).join('');
     return;
   }
   const a=areaOf(cur),d=D[cur],ss=spots.filter(s=>s.area===cur);
   const pos=new Map(d.spots.map(x=>[x[0],x]));
   list.innerHTML=`<h2 class="area">${a.label}<a href="${route(routeSpots(cur))}" target="_blank" rel="noopener">この順に巡るルート</a></h2>
   <div class="info"><div class="road">${esc(d.road)}</div>${stats(a)}
-    <div class="sub">標高 ${d.elev[0].toLocaleString()}〜${d.elev[1].toLocaleString()}m・最大勾配 ${Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs)).toFixed(1)}%</div><div class="sub">${serpio(a)}</div></div>`+
+    <div class="sub">地図のルート ${(d.len/1000).toFixed(1)}km・標高 ${d.elev[0].toLocaleString()}〜${d.elev[1].toLocaleString()}m・最大勾配 ${Math.max(...(d._g||(d._g=grades(d.profile))).map(Math.abs)).toFixed(1)}%</div><div class="sub">${serpio(a)}</div></div>`+
   ss.map(s=>{const i=spots.indexOf(s),p=pos.get(i);
     const where=!s.has?'座標未確認・地図には未表示':p?(!inB(cur,s)?`ルートから約${(p[2]/1000).toFixed(1)}km・地図の範囲外`:p[2]>200?`ルートから約${(p[2]/1000).toFixed(1)}km`:`ルート上 ${(p[1]/1000).toFixed(1)}km地点`):'';
     return `<div class="card${i===sel?' on':''}" data-i="${i}">
