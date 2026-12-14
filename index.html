@@ -117,9 +117,9 @@ footer a{color:var(--line)}
   航空写真・全体地図：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル（全国最新写真・淡色地図）</a>。
   峠ごとの地図・道路：© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）のデータから作成。
   標高：国土地理院 標高APIのデータを加工して作成。
-  距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠と真鶴はこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
+  距離・コーナー数・標高差は Serpio 掲載の数値です（正丸峠・真鶴・小田原・芦ノ湖はこのマップの区間で計測）。地図の色分けは曲率半径 30m未満を強、60m未満を中、120m未満を小としています。
   峠の見せ方は <a href="https://serpio.homisoftware.net/about" target="_blank" rel="noopener">Serpio</a> を参考にし、数値の出典として各峠に Serpio へのリンクを付けています。
-  真鶴のコース（MFG第三戦 ザ・ペニンシュラ真鶴）は、マツジンさんの<a href="https://minkara.carview.co.jp/userid/1798979/blog/48897767/" target="_blank" rel="noopener">聖地巡礼ブログ</a>とコースマップを参考に、OpenStreetMap の道路に合わせて描いています。
+  真鶴・小田原・芦ノ湖のコース（MFG ザ・ペニンシュラ真鶴・小田原パイクスピーク・芦ノ湖GT）は、マツジンさんの<a href="https://minkara.carview.co.jp/userid/1798979/blog/48897767/" target="_blank" rel="noopener">聖地巡礼ブログ</a>とコースマップを参考に、OpenStreetMap の道路に合わせて描いています。
 </footer>
 <script>
 {
@@ -130,7 +130,9 @@ const AREAS=[
 {id:"myogi",label:"妙義",kana:"妙義"},
 {id:"shomaru",label:"正丸峠",kana:"正丸峠"},
 {id:"iroha",label:"いろは坂",kana:"いろは坂"},
-{id:"manazuru",label:"真鶴",kana:"まなづる"}
+{id:"manazuru",label:"真鶴",kana:"まなづる"},
+{id:"odawara",label:"小田原",kana:"おだわら"},
+{id:"ashinoko",label:"芦ノ湖",kana:"あしのこ"}
 ];
 const raw=[
 ["秋名山 頂上（旧料金所跡・給水塔）",  36.483021, 138.89642, "ヤセオネ峠付近。旧・伊香保榛名道路の料金所跡で、1981年に無料化。今は給水塔だけが残る",  "https://www.google.com/maps/search/?api=1&query=36.483021,138.89642",  "akina"],
@@ -196,7 +198,33 @@ const raw=[
 ["第二180°ターン",  35.156864, 139.133436, "位置は概算。真鶴駅前でUターンしてセクター4へ",  "https://www.google.com/maps/search/?api=1&query=35.156864,139.133436",  "manazuru"],
 ["バックストレート",  35.161919, 139.136834, "位置は概算。JR東海道本線沿いのストレート",  "https://www.google.com/maps/search/?api=1&query=35.161919,139.136834",  "manazuru"],
 ["主屋コーナー",  35.16797, 139.138415, "位置は概算。漁師料理・地魚料理の店「主屋」の近くのヘアピン",  "https://www.google.com/maps/search/?api=1&query=35.16797,139.138415",  "manazuru"],
-["勝負の分岐",  35.168189, 139.144498, "位置は概算。ゴール手前の分岐。ゴールは料金所の脇",  "https://www.google.com/maps/search/?api=1&query=35.168189,139.144498",  "manazuru"]
+["勝負の分岐",  35.168189, 139.144498, "位置は概算。ゴール手前の分岐。ゴールは料金所の脇",  "https://www.google.com/maps/search/?api=1&query=35.168189,139.144498",  "manazuru"],
+["スタート（ターンパイク小田原料金所）",  35.2422828, 139.1405554, "MFG第一戦 小田原パイクスピークのスタート。レースではここに戻って周回（普通車900円・二輪650円）",  "https://www.google.com/maps/search/?api=1&query=35.2422828,139.1405554",  "odawara"],
+["アネスト岩田スカイラウンジ（セクター1終了）",  35.1844468, 139.0493834, "ターンパイクを上りきった大観山。ここから芦ノ湖方面へ下る",  "https://www.google.com/maps/search/?api=1&query=35.1844468,139.0493834",  "odawara"],
+["元箱根交差点",  35.203021, 139.0315446, "ここから国道1号の上り",  "https://www.google.com/maps/search/?api=1&query=35.203021,139.0315446",  "odawara"],
+["国道1号最高地点",  35.21761, 139.03858, "標高874m。ここから小涌谷まで下る",  "https://www.google.com/maps/search/?api=1&query=35.21761,139.03858",  "odawara"],
+["箱根ドールハウス美術館のストレート",  35.2197822, 139.0433061, "美術館の前のストレート（美術館は閉館）",  "https://www.google.com/maps/search/?api=1&query=35.2197822,139.0433061",  "odawara"],
+["デスエリア（小涌園）",  35.2393532, 139.0451608, "MFGでは霧が発生。小涌園一帯から大平台の辺りまで",  "https://www.google.com/maps/search/?api=1&query=35.2393532,139.0451608",  "odawara"],
+["小涌谷踏切",  35.2400401, 139.0540127, "コースで唯一の踏切",  "https://www.google.com/maps/search/?api=1&query=35.2400401,139.0540127",  "odawara"],
+["宮ノ下交差点（富士屋ホテル）",  35.244099, 139.060222, "富士屋ホテル・山田屋のある宮ノ下の交差点",  "https://www.google.com/maps/search/?api=1&query=35.244099,139.060222",  "odawara"],
+["大平台ヘアピン",  35.238503, 139.07145, "位置は概算。予選で名台詞が出たヘアピン",  "https://www.google.com/maps/search/?api=1&query=35.238503,139.07145",  "odawara"],
+["塔ノ沢温泉街",  35.2345197, 139.0940137, "紫雲荘などの旅館が並ぶ温泉街",  "https://www.google.com/maps/search/?api=1&query=35.2345197,139.0940137",  "odawara"],
+["旭橋",  35.2319088, 139.0999114, "橋を渡ってコースが合流",  "https://www.google.com/maps/search/?api=1&query=35.2319088,139.0999114",  "odawara"],
+["箱根湯本駅",  35.2333709, 139.1036639, "この先、国道1号とバイパスの立体交差",  "https://www.google.com/maps/search/?api=1&query=35.2333709,139.1036639",  "odawara"],
+["カマボコストレート",  35.24082, 139.12171, "位置は概算。旧東海道の1.9kmのロングストレート",  "https://www.google.com/maps/search/?api=1&query=35.24082,139.12171",  "odawara"],
+["鈴廣かまぼこ博物館",  35.2456282, 139.1291726, "カマボコストレートの終わり近く",  "https://www.google.com/maps/search/?api=1&query=35.2456282,139.1291726",  "odawara"],
+["東風祭交差点",  35.2463753, 139.1311382, "ストレートエンドにある直角コーナー",  "https://www.google.com/maps/search/?api=1&query=35.2463753,139.1311382",  "odawara"],
+["スタート（芦ノ湖スカイライン 箱根峠料金所）",  35.1856038, 139.0056954, "MFG第二戦 芦ノ湖GTのスタート（普通車1000円・二輪500円）",  "https://www.google.com/maps/search/?api=1&query=35.1856038,139.0056954",  "ashinoko"],
+["レストハウス フジビュー",  35.1966649, 138.9944626, "芦ノ湖スカイラインの途中のレストハウス",  "https://www.google.com/maps/search/?api=1&query=35.1966649,138.9944626",  "ashinoko"],
+["湖尻峠",  35.2306433, 138.978839, "分岐。まっすぐ行くと箱根スカイライン。ここから湖尻料金所・湖尻線へ",  "https://www.google.com/maps/search/?api=1&query=35.2306433,138.978839",  "ashinoko"],
+["桃源台駅",  35.237936, 138.9948533, "湖尻新橋を渡ってセクター2。ロープウェイの駅",  "https://www.google.com/maps/search/?api=1&query=35.237936,138.9948533",  "ashinoko"],
+["湖尻ヘアピン",  35.237814, 139.001657, "位置は概算。桃源台の先のヘアピン。ここから林間区間",  "https://www.google.com/maps/search/?api=1&query=35.237814,139.001657",  "ashinoko"],
+["箱根園入口",  35.2113018, 139.0152883, "林間区間の途中。複合リゾート施設 箱根園の入口",  "https://www.google.com/maps/search/?api=1&query=35.2113018,139.0152883",  "ashinoko"],
+["元箱根交差点",  35.203021, 139.0315446, "国道1号に出てセクター3。ここから箱根関所南交差点までは小田原パイクスピークと重複（逆走）",  "https://www.google.com/maps/search/?api=1&query=35.203021,139.0315446",  "ashinoko"],
+["箱根関所（駅伝ストレート入口）",  35.1914208, 139.0273357, "箱根駅伝の往路ゴール・復路スタートの駅伝ストレート",  "https://www.google.com/maps/search/?api=1&query=35.1914208,139.0273357",  "ashinoko"],
+["箱根町港・畔屋",  35.1896992, 139.0255254, "ファイナルラップの逆転があった場所。箱根駅伝ミュージアムもすぐそば",  "https://www.google.com/maps/search/?api=1&query=35.1896992,139.0255254",  "ashinoko"],
+["芦ノ湖スカイライン入口",  35.1828102, 139.0135349, "箱根新道の高架をくぐった先。レースではここから芦ノ湖スカイラインに戻って周回",  "https://www.google.com/maps/search/?api=1&query=35.1828102,139.0135349",  "ashinoko"],
+["ゴール（箱根峠交差点）",  35.182928, 139.014122, "位置は概算。フィニッシュはスカイライン入口をそのまま直進",  "https://www.google.com/maps/search/?api=1&query=35.182928,139.014122",  "ashinoko"]
 ];
 const spots=raw.map(r=>({name:r[0],lat:r[1],lng:r[2],note:r[3],url:r[4],area:r[5],kz:r[5]==="usui",ak:r[5]==="akina",has:r[1]!=null}));
 const CL=["#ff3b30","#ff9f0a","#ffd60a","#f4f4f0"];
@@ -248,7 +276,7 @@ function renderList(){
     return `<div class="card${i===sel?' on':''}" data-i="${i}">
     <div class="num">${i+1}</div><div class="nm">${esc(s.name)}</div>
     ${s.note?`<div class="nt">${esc(s.note)}</div>`:''}
-    <div class="tg">${where}${s.kz?'<i>聖地軽井沢</i>':''}${s.ak?'<i>聖地秋名</i>':''}${s.area==="manazuru"?'<i>聖地真鶴</i>':''}</div>
+    <div class="tg">${where}${s.kz?'<i>聖地軽井沢</i>':''}${s.ak?'<i>聖地秋名</i>':''}${({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT'})[s.area]?'<i>'+({manazuru:'聖地真鶴',odawara:'聖地小田原パイクスピーク',ashinoko:'聖地芦ノ湖GT'})[s.area]+'</i>':''}</div>
     ${s.url?`<a href="${esc(s.url)}" target="_blank" rel="noopener">Googleマップで開く</a>`:''}</div>`}).join('');
 }
 list.addEventListener('click',e=>{if(e.target.closest('a'))return;
@@ -347,7 +375,7 @@ function drawProf(){
   const l=48,r=10,t=26,b=24,X=v=>l+v/L*(W-l-r),Y=e=>t+(1-(e-e0)/(e1-e0))*(H-t-b),base=Y(e0);
   let o='';
   for(let e=e0;e<=e1;e+=gs)o+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="#2a3d31"/><text x="${l-6}" y="${Y(e)+4}" text-anchor="end" fill="#9fb3a6" font-size="12">${e.toLocaleString()}m</text>`;
-  const step=L>10000?2000:1000;
+  const step=L>30000?5000:L>10000?2000:1000;
   for(let v=0;v<=L;v+=step)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${base}" stroke="#2a3d31" stroke-dasharray="2 4"/><text x="${X(v)}" y="${H-6}" text-anchor="middle" fill="#9fb3a6" font-size="12">${v/1000}km</text>`;
   // filled area per grade run
   let k=0;
